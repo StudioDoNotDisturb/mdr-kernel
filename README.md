@@ -13,6 +13,8 @@ Context: Public orientation for a git-backed shared-memory kernel for AI coding 
 `mdr-kernel` is a shared-memory environment for AI coding agents. It enforces context isolation by
 treating the repository — not the chat memory — as the canonical state.
 
+[Set up with my AI](#set-up-with-my-ai) · [Manual installation](#step-1-install-binmdr-kernel)
+
 ## The Protocol
 
 - **Severed State:** Agents wake up with no private memory. They trust the repository record over
@@ -209,6 +211,41 @@ requires a Rust toolchain and a C compiler (for bundled SQLite).
 
 The whole path is: **template -> private clone -> install binary -> setup -> one startup.**
 
+### Set up with my AI
+
+Open **View setup prompt**, copy the text using the code block’s copy button, and paste it into
+an AI assistant with access to your local terminal. If you already have an initialized mdr-kernel
+repository, use the [upgrade guide](docs/upgrading.md).
+
+<details>
+<summary>View setup prompt</summary>
+
+```text
+Help me set up mdr-kernel as a new shared memory on this computer.
+
+1. Check my OS, CPU architecture, and Git. If you can’t access my local terminal, give me the
+   exact local steps instead. Ask before installing any missing prerequisites.
+2. Verify that the target is a fresh clone of my own private GitHub repository created from
+   https://github.com/StudioDoNotDisturb/mdr-kernel using “Use this template”. If I haven’t
+   created one yet, ask me to confirm the repository name and local folder. With authenticated
+   gh, create it with --private and --template StudioDoNotDisturb/mdr-kernel, then clone it.
+   Without gh, point me to “Use this template” and wait for the private clone. Stop if the
+   clone is a fork, points to the public template, or its privacy can’t be verified. If it
+   already has STATE.md, stop and check whether I need the upgrade guide.
+3. In the private clone, follow Step 1 of its README. Use the official release that matches
+   VERSION (v2.0.0 for 2.0.0) at https://github.com/StudioDoNotDisturb/mdr-kernel/releases.
+   For Windows or Linux x86-64, verify the matching binary against SHA256SUMS.txt before
+   placing it at bin/mdr-kernel.exe or bin/mdr-kernel. Stop on a checksum mismatch. If there’s
+   no prebuilt binary for my platform, use the README’s source-build option with my approval.
+4. Read the clone’s phase-zero front door for your AI tool (AGENTS.md, CLAUDE.md, or GEMINI.md).
+   Use the installed binary to run setup-private with -Model set to your actual model ID.
+   Setup creates, commits, and pushes the first checkpoint to my verified private repo.
+5. Run start-session once with the same model ID. Report the verified destination, installed
+   version, and whether you saw STARTUP_STATUS=READY. If a step fails, tell me what blocked it.
+```
+
+</details>
+
 ### Step 1: Install `bin/mdr-kernel`
 
 **Option A — Prebuilt release binary (recommended):**
@@ -257,18 +294,8 @@ There is no self-updater. Apply new releases deliberately by following
 
 ### Step 2: Run setup and first startup
 
-**Let the agent drive (recommended).** Once `bin/mdr-kernel` is in place, open your AI tool with
-the fresh clone as its working directory and hand it:
-
-```text
-Read your front door (CLAUDE.md / AGENTS.md / GEMINI.md) and follow it: run setup with your
-model id, run the one startup, and report STARTUP_STATUS. Then ingest <one small folder>
-following docs/adoption-guide.md — inventory first, file each item deliberately, no wholesale
-moves. Close the session with a handoff when done.
-```
-
-The phase-zero door walks the agent through the same two commands below. Startup runs **once**;
-setup does not require a separate human pass first.
+For agent-led onboarding, use [Set up with my AI](#set-up-with-my-ai). The prompt includes
+installation, setup, and first startup.
 
 **Or set up by hand.** Inside the private repository you cloned, run `mdr-kernel setup-private -Model '<id>'`
 using the installed binary (or with `bin/` on your `PATH`):
